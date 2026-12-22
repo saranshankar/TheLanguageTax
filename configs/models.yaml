@@ -1,0 +1,12 @@
+﻿models:
+  - name: "Qwen/Qwen2.5-7B-Instruct"
+    family: "qwen"
+  - name: "meta-llama/Llama-3.1-8B-Instruct"
+    family: "llama"
+  - name: "google/gemma-2-9b-it"
+    family: "gemma"
+
+settings:
+  temperature: 0.0
+  max_tokens: 512
+  max_attempts: 3

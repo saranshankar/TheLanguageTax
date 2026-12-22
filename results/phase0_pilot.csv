@@ -1,0 +1,5 @@
+model,task_id,EN_tokens,TA_tokens,TL_tokens,TA/EN_ratio,TL/EN_ratio
+qwen,t1,12,81,20,6.75,1.67
+qwen,t2,10,34,9,3.4,0.9
+gemma,t1,11,27,17,2.45,1.55
+gemma,t2,10,15,9,1.5,0.9
