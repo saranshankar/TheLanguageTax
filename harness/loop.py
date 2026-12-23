@@ -1,4 +1,4 @@
-﻿import json
+import json
 import re
 import time
 from harness.validator import validate_call
