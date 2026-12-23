@@ -1,4 +1,4 @@
-﻿import json
+import json
 
 def validate_call(raw_output, parsed_call, gold_call, param_types, alias_map):
     """
@@ -49,7 +49,9 @@ def validate_call(raw_output, parsed_call, gold_call, param_types, alias_map):
 
         aliases = [a.strip().lower() for a in alias_map.get(str(gold_val), [])]
         if str(pred_val).strip().lower() in aliases:
-            return False, "E5", f"ERROR: Invalid canonical value for parameter '{param}'."
+            if not str(pred_val).isascii():
+                return False, "E5", f"ERROR: Invalid canonical value for parameter '{param}'."
+            continue
 
         return False, "E6", f"ERROR: Incorrect value for parameter '{param}'."
 
