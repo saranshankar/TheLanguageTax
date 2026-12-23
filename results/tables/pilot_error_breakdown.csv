@@ -1,0 +1,7 @@
+model,language,E1,E2,E3,E4,E5,E6,E7,E8,total_errors,unresolved_tasks
+qwen2.5:7b-instruct,EN,0,6,0,1,0,4,0,0,11,1
+qwen2.5:7b-instruct,TL,0,3,0,2,0,7,0,0,12,3
+qwen2.5:7b-instruct,TA,0,4,1,2,0,15,0,0,22,6
+gemma2:9b,EN,0,0,0,0,0,4,0,0,4,1
+gemma2:9b,TL,0,0,2,0,0,4,0,0,6,1
+gemma2:9b,TA,0,0,0,0,0,5,0,0,5,1

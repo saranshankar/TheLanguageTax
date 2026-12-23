@@ -1,0 +1,5 @@
+model,family,language,mean_fertility_ratio,min_fertility_ratio,max_fertility_ratio,n_tokenizer_samples,LTI,token_share_%,calls_share_%,fail_share_%
+qwen2.5:7b-instruct,qwen,TL,1.28,0.9,1.67,2,1.137,39.7,-26.5,86.8
+qwen2.5:7b-instruct,qwen,TA,5.08,3.4,6.75,2,2.201,38.2,23.1,38.7
+gemma2:9b,gemma,TL,1.23,0.9,1.55,2,1.127,30.3,69.7,-0.0
+gemma2:9b,gemma,TA,1.98,1.5,2.45,2,1.141,67.7,32.3,-0.0
