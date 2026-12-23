@@ -1,15 +1,34 @@
 ﻿import json
+import re
 import time
 from harness.validator import validate_call
 from harness.logger import JSONLLogger
 
 def parse_tool_call(raw_output: str):
-    """Basic JSON parser for tool calls. Returns dict or None."""
-    try:
-        data = json.loads(raw_output.strip())
-        return data if isinstance(data, dict) else None
-    except Exception:
+    """Parse tool call JSON, stripping markdown fences and extracting the first JSON object."""
+    if not raw_output or not isinstance(raw_output, str):
         return None
+    text = raw_output.strip()
+    fence_match = re.search(r"```(?:json)?\s*(.*?)\s*```", text, flags=re.IGNORECASE | re.DOTALL)
+    candidates = [fence_match.group(1).strip(), text] if fence_match else [text]
+    decoder = json.JSONDecoder()
+    for candidate in candidates:
+        try:
+            data = json.loads(candidate)
+            if isinstance(data, dict):
+                return data
+        except Exception:
+            pass
+        start = candidate.find("{")
+        while start != -1:
+            try:
+                data, _ = decoder.raw_decode(candidate, start)
+                if isinstance(data, dict):
+                    return data
+            except Exception:
+                pass
+            start = candidate.find("{", start + 1)
+    return None
 
 def run_episode(
     run_id: str,
