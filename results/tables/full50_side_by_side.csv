@@ -1,0 +1,4 @@
+language,qwen_solved,qwen_SR,qwen_CPT,qwen_TPC,qwen_retry,qwen_CPS,qwen_LTI,gemma_solved,gemma_SR,gemma_CPT,gemma_TPC,gemma_retry,gemma_CPS,gemma_LTI
+EN,48/50,0.96,1.34,318.0,0.28,443.8,1.0,47/50,0.94,1.22,340.5,0.14,441.9,1.0
+TL,46/50,0.92,1.32,311.0,0.24,446.2,1.005,46/50,0.92,1.34,343.0,0.24,499.7,1.131
+TA,41/50,0.82,1.54,384.8,0.36,722.7,1.628,46/50,0.92,1.32,372.0,0.22,533.7,1.208

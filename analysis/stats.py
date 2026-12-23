@@ -250,6 +250,7 @@ def run_stats(
     log_paths: list[str] | None = None,
     fertility_path: str = DEFAULT_FERTILITY,
     out_dir: str = DEFAULT_OUT_DIR,
+    prefix: str = "pilot",
 ) -> dict[str, pd.DataFrame]:
     paths = log_paths or DEFAULT_LOGS
     out_path = Path(out_dir)
@@ -263,19 +264,20 @@ def run_stats(
     paired = build_paired_tests(df)
     fert_lti = build_fertility_vs_lti(attr, fertility_path)
 
+    n_label = f"n={int(summary['tasks'].max())}" if not summary.empty else "n=?"
     tables = {
-        "pilot_summary": summary,
-        "pilot_lti_attribution": attr,
-        "pilot_side_by_side": side_by_side,
-        "pilot_error_breakdown": errors,
-        "pilot_paired_tests": paired,
-        "pilot_fertility_vs_lti": fert_lti,
+        f"{prefix}_summary": summary,
+        f"{prefix}_lti_attribution": attr,
+        f"{prefix}_side_by_side": side_by_side,
+        f"{prefix}_error_breakdown": errors,
+        f"{prefix}_paired_tests": paired,
+        f"{prefix}_fertility_vs_lti": fert_lti,
     }
     for name, table in tables.items():
         if not table.empty:
             table.to_csv(out_path / f"{name}.csv", index=False)
 
-    print("=== Combined Pilot Summary (n=20 per model/language) ===")
+    print(f"=== Combined Summary ({n_label} per model/language, prefix={prefix}) ===")
     print(summary.to_string(index=False))
 
     print("\n=== Language Tax Index (LTI) & 3-Term Log Decomposition ===")
@@ -287,7 +289,7 @@ def run_stats(
     print("\n=== Error Class Breakdown (E1-E8, all attempts) ===")
     print(errors.to_string(index=False))
 
-    print("\n=== Exploratory Paired Tests (McNemar exact / Wilcoxon signed-rank, n=20) ===")
+    print(f"\n=== Paired Tests (McNemar exact / Wilcoxon signed-rank, {n_label}) ===")
     print(paired.to_string(index=False))
 
     if not fert_lti.empty:
@@ -298,12 +300,13 @@ def run_stats(
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Compute pilot summary, LTI attribution, and error stats.")
+    parser = argparse.ArgumentParser(description="Compute summary, LTI attribution, and error stats.")
     parser.add_argument("--logs", nargs="+", default=DEFAULT_LOGS, help="Input JSONL log files.")
     parser.add_argument("--fertility", default=DEFAULT_FERTILITY, help="Phase 0 tokenizer fertility CSV.")
     parser.add_argument("--out-dir", default=DEFAULT_OUT_DIR, help="Output directory for CSV tables.")
+    parser.add_argument("--prefix", default="pilot", help="Output filename prefix (e.g., pilot or full50).")
     args = parser.parse_args()
-    run_stats(args.logs, args.fertility, args.out_dir)
+    run_stats(args.logs, args.fertility, args.out_dir, args.prefix)
 
 
 if __name__ == "__main__":

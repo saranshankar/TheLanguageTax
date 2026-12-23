@@ -79,11 +79,12 @@ def _ordered_models(df: pd.DataFrame) -> list[str]:
     return sorted(df["model"].unique(), key=lambda m: MODEL_ORDER.index(m) if m in MODEL_ORDER else 99)
 
 
-def plot_metrics_comparison(summary: pd.DataFrame, out_path: Path) -> Path:
+def plot_metrics_comparison(summary: pd.DataFrame, out_path: Path, prefix: str = "pilot") -> Path:
     models = _ordered_models(summary)
     langs = [l for l in LANG_ORDER if l in summary["language"].unique()]
     x = np.arange(len(langs))
     width = 0.36
+    n_tasks = int(summary["tasks"].max()) if not summary.empty else 0
 
     specs = [
         ("SR", "Task Success Rate (SR)", (0, 1.14), lambda v: f"{v*100:.0f}%", "Success Rate"),
@@ -131,15 +132,15 @@ def plot_metrics_comparison(summary: pd.DataFrame, out_path: Path) -> Path:
 
     handles, labels = axes[0, 0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, 1.045), ncol=len(models), frameon=False, fontsize=10.5)
-    fig.suptitle("Pilot Tool-Calling Performance Across Languages (n = 20 tasks/lang)", fontsize=13.5, fontweight="bold", y=1.085)
+    fig.suptitle(f"Tool-Calling Performance Across Languages (n = {n_tasks} tasks/lang)", fontsize=13.5, fontweight="bold", y=1.085)
 
-    out_file = out_path / "pilot_metrics_comparison.png"
+    out_file = out_path / f"{prefix}_metrics_comparison.png"
     fig.savefig(out_file, bbox_inches="tight")
     plt.close(fig)
     return out_file
 
 
-def plot_lti_decomposition(summary: pd.DataFrame, attr: pd.DataFrame, out_path: Path) -> Path:
+def plot_lti_decomposition(summary: pd.DataFrame, attr: pd.DataFrame, out_path: Path, prefix: str = "pilot") -> Path:
     models = _ordered_models(summary)
     non_en = [l for l in ("TL", "TA") if l in attr["language"].unique()]
 
@@ -243,13 +244,13 @@ def plot_lti_decomposition(summary: pd.DataFrame, attr: pd.DataFrame, out_path: 
 
     fig.suptitle("Language Tax Index (LTI) & Mechanism Decomposition", fontsize=13.5, fontweight="bold", y=1.065)
 
-    out_file = out_path / "pilot_lti_decomposition.png"
+    out_file = out_path / f"{prefix}_lti_decomposition.png"
     fig.savefig(out_file, bbox_inches="tight")
     plt.close(fig)
     return out_file
 
 
-def plot_error_breakdown(errors: pd.DataFrame, out_path: Path) -> Path:
+def plot_error_breakdown(errors: pd.DataFrame, out_path: Path, prefix: str = "pilot") -> Path:
     models = _ordered_models(errors)
     langs = [l for l in LANG_ORDER if l in errors["language"].unique()]
     active_errs = [e for e in ERROR_CLASSES if errors[e].sum() > 0]
@@ -299,10 +300,16 @@ def plot_error_breakdown(errors: pd.DataFrame, out_path: Path) -> Path:
 
     axes[0].set_ylabel("Failed Tool-Call Attempts (all retries)")
     handles, labels = axes[0].get_legend_handles_labels()
+    zero_errs = [e for e in ERROR_CLASSES if e not in active_errs]
+    legend_title = (
+        f"Error Class (active; {', '.join(zero_errs)} = 0)"
+        if zero_errs
+        else "Error Class"
+    )
     fig.legend(
         handles,
         labels,
-        title="Error Class (active in pilot; E1, E5, E7, E8 = 0)" if len(active_errs) < 8 else "Error Class",
+        title=legend_title,
         loc="upper center",
         bbox_to_anchor=(0.5, 1.115),
         ncol=len(active_errs),
@@ -311,21 +318,21 @@ def plot_error_breakdown(errors: pd.DataFrame, out_path: Path) -> Path:
     )
     fig.suptitle("Error-Class Breakdown (E1–E8) by Model and Language", fontsize=13.5, fontweight="bold", y=1.185)
 
-    out_file = out_path / "pilot_error_breakdown.png"
+    out_file = out_path / f"{prefix}_error_breakdown.png"
     fig.savefig(out_file, bbox_inches="tight")
     plt.close(fig)
     return out_file
 
 
-def plot_fertility_vs_lti(fert_lti: pd.DataFrame, out_path: Path) -> Path:
+def plot_fertility_vs_lti(fert_lti: pd.DataFrame, out_path: Path, prefix: str = "pilot", n_tasks: int = 20) -> Path:
     fig, ax = plt.subplots(figsize=(7.6, 5.2), constrained_layout=True)
 
     markers = {"TA": "o", "TL": "s"}
     label_placements = {
         ("qwen", "TA"): (0, 26, "center", "bottom"),
-        ("gemma", "TA"): (52, 20, "left", "bottom"),
-        ("qwen", "TL"): (28, -32, "left", "top"),
-        ("gemma", "TL"): (-18, 92, "left", "bottom"),
+        ("gemma", "TA"): (56, 22, "left", "bottom"),
+        ("qwen", "TL"): (64, -20, "left", "center"),
+        ("gemma", "TL"): (-16, 78, "left", "bottom"),
     }
     for _, r in fert_lti.iterrows():
         color = MODEL_COLORS.get(r["model"], "#555555")
@@ -368,10 +375,10 @@ def plot_fertility_vs_lti(fert_lti: pd.DataFrame, out_path: Path) -> Path:
     ax.axvline(1.0, color="#555555", linestyle=":", linewidth=1.0, zorder=1)
 
     ax.set_xlabel("Phase 0 Tokenizer Fertility Ratio (mean & min–max, n = 2 sentences)")
-    ax.set_ylabel("Empirical Language Tax Index (LTI, n = 20 pilot tasks)")
+    ax.set_ylabel(f"Empirical Language Tax Index (LTI, n = {n_tasks} tasks)")
     ax.set_title("Tokenizer Fertility vs. Empirical Language Tax Index (LTI)", pad=10)
     ax.set_xlim(0.65, max(fert_lti["max_fertility_ratio"].max() + 0.55, 7.2))
-    ax.set_ylim(0.82, max(fert_lti["LTI"].max() + 0.42, 2.6))
+    ax.set_ylim(min(fert_lti["LTI"].min() - 0.25, 0.80), max(fert_lti["LTI"].max() + 0.35, 2.05))
     ax.grid(True, zorder=0)
 
     # Custom legend for marker shapes
@@ -383,7 +390,7 @@ def plot_fertility_vs_lti(fert_lti: pd.DataFrame, out_path: Path) -> Path:
     ]
     ax.legend(handles=legend_handles, frameon=False, loc="upper left", fontsize=8.8)
 
-    out_file = out_path / "pilot_fertility_vs_lti.png"
+    out_file = out_path / f"{prefix}_fertility_vs_lti.png"
     fig.savefig(out_file, bbox_inches="tight")
     plt.close(fig)
     return out_file
@@ -393,6 +400,7 @@ def generate_all_plots(
     log_paths: list[str] | None = None,
     fertility_path: str = DEFAULT_FERTILITY,
     fig_dir: str = DEFAULT_FIG_DIR,
+    prefix: str = "pilot",
 ) -> list[Path]:
     _apply_style()
     paths = log_paths or DEFAULT_LOGS
@@ -404,14 +412,15 @@ def generate_all_plots(
     attr = build_attribution_table(summary)
     errors = build_error_breakdown(df)
     fert_lti = build_fertility_vs_lti(attr, fertility_path)
+    n_tasks = int(summary["tasks"].max()) if not summary.empty else 0
 
     generated = [
-        plot_metrics_comparison(summary, out_path),
-        plot_lti_decomposition(summary, attr, out_path),
-        plot_error_breakdown(errors, out_path),
+        plot_metrics_comparison(summary, out_path, prefix=prefix),
+        plot_lti_decomposition(summary, attr, out_path, prefix=prefix),
+        plot_error_breakdown(errors, out_path, prefix=prefix),
     ]
     if not fert_lti.empty:
-        generated.append(plot_fertility_vs_lti(fert_lti, out_path))
+        generated.append(plot_fertility_vs_lti(fert_lti, out_path, prefix=prefix, n_tasks=n_tasks))
 
     for p in generated:
         print(f"Saved figure: {p}")
@@ -419,12 +428,13 @@ def generate_all_plots(
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Generate publication-ready pilot comparison figures.")
+    parser = argparse.ArgumentParser(description="Generate publication-ready comparison figures.")
     parser.add_argument("--logs", nargs="+", default=DEFAULT_LOGS, help="Input JSONL log files.")
     parser.add_argument("--fertility", default=DEFAULT_FERTILITY, help="Phase 0 tokenizer fertility CSV.")
     parser.add_argument("--fig-dir", default=DEFAULT_FIG_DIR, help="Output directory for PNG figures.")
+    parser.add_argument("--prefix", default="pilot", help="Output filename prefix (e.g., pilot or full50).")
     args = parser.parse_args()
-    generate_all_plots(args.logs, args.fertility, args.fig_dir)
+    generate_all_plots(args.logs, args.fertility, args.fig_dir, args.prefix)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,5 @@
+model,condition,language,LTI,log_LTI,token_share_%,calls_share_%,fail_share_%,identity_err
+qwen2.5:7b-instruct,baseline,TL,1.005,0.0053,-418.6,-283.4,802.0,0.0
+qwen2.5:7b-instruct,baseline,TA,1.628,0.4875,39.1,28.5,32.3,0.0
+gemma2:9b,baseline,TL,1.131,0.1229,6.2,76.3,17.5,0.0
+gemma2:9b,baseline,TA,1.208,0.1888,46.9,41.7,11.4,0.0
